@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="GPA & CPGA calculator for students. Calculate semester GPA, cumulative GPA, and convert grades easily. Free online calculator for US and Nigerian students.">
+<title>GPA & CPGA Calculator</title>
+<style>
+  body {
+    font-family: Arial, sans-serif;
+    background: #f9f9f9;
+    color: #333;
+    margin: 0;
+    padding: 0;
+  }
+  header {
+    background: #ff4c4c;
+    color: white;
+    padding: 20px;
+    text-align: center;
+  }
+  h1 { margin: 0; font-size: 1.8em; }
+  .container {
+    max-width: 600px;
+    margin: 30px auto;
+    padding: 20px;
+    background: white;
+    border-radius: 10px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+  }
+  input[type=number], input[type=text] {
+    width: 80px;
+    padding: 8px;
+    margin: 5px;
+    border-radius: 5px;
+    border: 1px solid #ccc;
+    text-align: center;
+  }
+  button {
+    background: #ff4c4c;
+    color: white;
+    border: none;
+    padding: 10px 20px;
+    margin: 10px 0;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 1em;
+  }
+  button:hover { background: #e04343; }
+  .result { margin-top: 15px; font-weight: bold; font-size: 1.2em; }
+  label { margin-right: 10px; display: inline-block; min-width: 50px; }
+  .calculator-section { margin-bottom: 30px; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>GPA & CPGA Calculator</h1>
+  <p>Calculate your semester GPA and cumulative GPA (CPGA) easily!</p>
+</header>
+
+<div class="container">
+
+  <!-- Semester GPA -->
+  <div class="calculator-section">
+    <h2>Semester GPA Calculator</h2>
+    <p>Enter your grades (0-4 scale) and credit hours.</p>
+    <div id="semesterInputs">
+      <div>
+        <label>Grade:</label>
+        <input type="number" min="0" max="4" step="0.01" class="grade">
+        <label>Credits:</label>
+        <input type="number" min="0" step="1" class="credit">
+      </div>
+    </div>
+    <button onclick="addSemesterRow()">Add Course</button>
+    <button onclick="calculateSemesterGPA()">Calculate GPA</button>
+    <div class="result" id="semesterResult"></div>
+  </div>
+
+  <!-- Cumulative GPA -->
+  <div class="calculator-section">
+    <h2>Cumulative GPA (CPGA) Calculator</h2>
+    <p>Enter your previous GPA and total credits completed, plus your new semester GPA & credits.</p>
+    <label>Previous GPA:</label>
+    <input type="number" min="0" max="4" step="0.01" id="prevGPA">
+    <label>Total Credits:</label>
+    <input type="number" min="0" step="1" id="prevCredits"><br><br>
+    <label>New Semester GPA:</label>
+    <input type="number" min="0" max="4" step="0.01" id="newGPA">
+    <label>New Credits:</label>
+    <input type="number" min="0" step="1" id="newCredits"><br>
+    <button onclick="calculateCumulativeGPA()">Calculate CPGA</button>
+    <div class="result" id="cumulativeResult"></div>
+  </div>
+
+</div>
+
+<script>
+  // Add new course input row for semester GPA
+  function addSemesterRow() {
+    const container = document.getElementById('semesterInputs');
+    const div = document.createElement('div');
+    div.innerHTML = `
+      <label>Grade:</label>
+      <input type="number" min="0" max="4" step="0.01" class="grade">
+      <label>Credits:</label>
+      <input type="number" min="0" step="1" class="credit">
+    `;
+    container.appendChild(div);
+  }
+
+  // Calculate Semester GPA
+  function calculateSemesterGPA() {
+    const grades = document.querySelectorAll('.grade');
+    const credits = document.querySelectorAll('.credit');
+    let totalPoints = 0;
+    let totalCredits = 0;
+    for (let i = 0; i < grades.length; i++) {
+      let g = parseFloat(grades[i].value);
+      let c = parseFloat(credits[i].value);
+      if (!isNaN(g) && !isNaN(c)) {
+        totalPoints += g * c;
+        totalCredits += c;
+      }
+    }
+    if(totalCredits === 0){
+      document.getElementById('semesterResult').innerText = "Please enter valid grades and credits.";
+      return;
+    }
+    let gpa = totalPoints / totalCredits;
+    document.getElementById('semesterResult').innerText = "Your Semester GPA is: " + gpa.toFixed(2);
+  }
+
+  // Calculate Cumulative GPA (CPGA)
+  function calculateCumulativeGPA() {
+    let prevGPA = parseFloat(document.getElementById('prevGPA').value);
+    let prevCredits = parseFloat(document.getElementById('prevCredits').value);
+    let newGPA = parseFloat(document.getElementById('newGPA').value);
+    let newCredits = parseFloat(document.getElementById('newCredits').value);
+    if(isNaN(prevGPA) || isNaN(prevCredits) || isNaN(newGPA) || isNaN(newCredits)){
+      document.getElementById('cumulativeResult').innerText = "Please enter all values.";
+      return;
+    }
+    let cumulative = (prevGPA * prevCredits + newGPA * newCredits) / (prevCredits + newCredits);
+    document.getElementById('cumulativeResult').innerText = "Your Cumulative GPA (CPGA) is: " + cumulative.toFixed(2);
+  }
+</script>
+
+</body>
+</html>
